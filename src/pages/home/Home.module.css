@@ -1,0 +1,55 @@
+.wrap {
+  padding-block: 24px clamp(32px, 6vw, 68px);
+}
+
+.callout {
+  padding: clamp(22px, 5vw, 54px);
+  border-radius: var(--card-radius-large);
+  background: radial-gradient(ellipse at 100% 0%, #59477e, transparent 70%), #2b223e;
+}
+
+.callout h2 {
+  max-width: 24ch;
+  color: var(--white);
+  font-size: clamp(25px, 4vw, 42px);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.callout p {
+  margin-top: 12px;
+  color: #efebf7;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.actions a {
+  padding: 9px 12px;
+  border: 1px solid #a3a8f5;
+  border-radius: var(--card-radius-small);
+  background: #a3a8f5;
+  color: #242033;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.actions a + a {
+  background: transparent;
+  color: var(--white);
+}
+
+.actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actions a:focus-visible {
+  outline: 2px solid #c9bffa;
+  outline-offset: 3px;
+}

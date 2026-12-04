@@ -1,0 +1,394 @@
+.catalog {
+  margin: clamp(22px, 4vw, 48px) auto var(--section-space);
+  color: var(--ink);
+}
+
+.search {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius-large);
+  background: var(--white);
+}
+
+.keyword {
+  grid-column: span 3;
+}
+
+.search label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #514769;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.search :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #e5dfeb;
+  border-radius: var(--card-radius-small);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 450;
+}
+
+.catalog .action {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius-small);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.catalog .primary {
+  min-height: 42px;
+  padding-inline: 16px;
+  background: var(--section-color, #ffe889);
+}
+
+.catalog .action:hover {
+  border-color: #b9a8d1;
+}
+
+.catalog .action[aria-pressed="true"] {
+  border-color: #fedc79;
+  background: #fff5d1;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-areas: "results sidebar";
+  grid-template-columns: minmax(0, 1fr) minmax(215px, 0.32fr);
+  align-items: start;
+  gap: clamp(18px, 4vw, 44px);
+  margin-top: clamp(22px, 4vw, 36px);
+}
+
+.results {
+  grid-area: results;
+  min-width: 0;
+}
+
+.resultsHeader,
+.cardHeader,
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+}
+
+.resultsHeader {
+  margin-bottom: 10px;
+}
+
+.resultsHeader h2,
+.aside h2 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.resultsHeader span,
+.meta,
+.demo {
+  color: #61586c;
+  font-size: 13px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.card,
+.aside,
+.empty {
+  padding: clamp(14px, 2.9vw, 22px);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius-large);
+  background: var(--white);
+}
+
+.card h3 {
+  font-size: clamp(17px, 2.4vw, 22px);
+  line-height: 1.2;
+}
+
+.card {
+  position: relative;
+}
+
+.cardLink::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: var(--card-radius-large);
+  content: "";
+  cursor: pointer;
+}
+
+.card:has(.cardLink:hover) .details {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.card .action {
+  position: relative;
+  z-index: 2;
+}
+
+.meta {
+  justify-content: flex-start;
+  margin-top: 7px;
+}
+
+.meta span:not(:first-child) {
+  padding-inline-start: 9px;
+  border-inline-start: 1px solid var(--surface-border);
+}
+
+.description,
+.aside p,
+.empty p {
+  max-width: 75ch;
+  margin-top: 12px;
+  color: #4d4655;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tags li {
+  padding: 3px 8px;
+  border-radius: var(--card-radius-small);
+  background: var(--surface-accent);
+  color: #514769;
+  font-size: 12px;
+}
+
+.catalog .details {
+  width: fit-content;
+  margin-top: 11px;
+  border-radius: 3px;
+  color: #514292;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.aside .demo {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-border);
+  color: #61586c;
+  font-size: 12px;
+}
+
+.empty p {
+  margin: 0 0 10px;
+}
+
+.catalog :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #4647a2;
+  outline-offset: 2px;
+}
+
+.catalog .cardLink:focus-visible {
+  outline: none;
+}
+
+.cardLink:focus-visible::after {
+  outline: 2px solid #4647a2;
+  outline-offset: 2px;
+}
+
+@media (max-width: 740px) {
+  .layout {
+    grid-template-areas: "sidebar" "results";
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 570px) {
+  .search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .keyword,
+  .format {
+    grid-column: 1 / -1;
+  }
+
+  .search :is(input, select) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .catalog .action {
+    min-height: 44px;
+  }
+}
+
+.sidebar {
+  grid-area: sidebar;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.resume {
+  padding: 14px;
+  border: 1px solid #f9d88c;
+  border-radius: var(--card-radius-large);
+  background: #fff6da;
+}
+
+.catalog .resumeButton {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--card-radius-small);
+  background: var(--yo-gr);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.catalog .resumeButton:hover {
+  border-color: #ad7835;
+}
+
+.resume p,
+.resumeDialog p,
+.tip p {
+  margin-top: 8px;
+  color: #514769;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tip {
+  margin-top: 12px;
+  border-top: 1px solid var(--surface-border);
+  padding-top: 9px;
+}
+
+.tip summary {
+  color: #453761;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.resumeDialog {
+  position: fixed;
+  inset: 0;
+  width: min(480px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 20px;
+  overflow-y: auto;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius-large);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.resumeDialog::backdrop {
+  background: rgb(25 20 37 / 55%);
+}
+
+.resumeDialog h2 {
+  padding-inline-end: 36px;
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.2;
+}
+
+.closeForm {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.catalog .close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--grey-bg);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.resumeForm,
+.resumeForm label {
+  display: grid;
+  gap: 6px;
+}
+
+.resumeForm {
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.resumeForm :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius-small);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.resumeForm textarea {
+  resize: vertical;
+}
+
+@media (max-width: 570px) {
+  .sort {
+    flex-basis: 100%;
+  }
+
+  .resumeForm :is(input, textarea) {
+    font-size: 16px;
+  }
+}

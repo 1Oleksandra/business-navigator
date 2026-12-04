@@ -1,10 +1,10 @@
 .board {
-  margin: clamp(40px, 7vw, 76px) auto var(--section-space);
+  margin: clamp(22px, 4vw, 42px) auto var(--section-space);
   color: var(--ink);
+  scroll-margin-top: 16px;
 }
 
 .heading,
-.actions,
 .cardTop,
 .cardBottom,
 .inboxHeader {
@@ -16,7 +16,7 @@
 }
 
 .heading h2 {
-  font-size: clamp(26px, 4vw, 44px);
+  font-size: clamp(20px, 3vw, 26px);
   line-height: 1.12;
 }
 
@@ -39,6 +39,11 @@
   background: var(--section-color, #d9d6fb);
 }
 
+.board .secondary[aria-pressed="true"] {
+  background: var(--surface-accent);
+  border-color: #b7afe7;
+}
+
 .board :is(.action, .secondary):hover:not(:disabled) {
   border-color: #aa9fc8;
 }
@@ -51,16 +56,53 @@
 .filters,
 .fieldPair {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
 .filters {
-  margin-top: 18px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
   padding: 14px;
   border: 1px solid var(--surface-border);
   border-radius: var(--card-radius-large);
   background: var(--white);
+}
+
+.keyword {
+  grid-column: span 4;
+}
+
+.board .searchButton {
+  width: 100%;
+}
+
+.typeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.32fr);
+  align-items: start;
+  gap: clamp(16px, 4vw, 38px);
+  margin-top: clamp(20px, 4vw, 32px);
+}
+
+.results {
+  min-width: 0;
+}
+
+.sidebar {
+  display: grid;
+  gap: 12px;
+}
+
+.sidebar h2 {
+  font-size: 18px;
 }
 
 .filters label,
@@ -83,32 +125,148 @@
   font-weight: 400;
 }
 
+.filters :is(input, select) {
+  min-height: 42px;
+}
+
 .board textarea {
   resize: vertical;
 }
 
-.board :is(button, select, input, textarea):focus-visible {
+.board :is(a, button, select, input, textarea):focus-visible {
   outline: 2px solid #524493;
   outline-offset: 2px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .card {
+  position: relative;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 9px;
-  padding: 17px;
+  padding: clamp(14px, 3vw, 22px);
   border: 1px solid var(--surface-border);
   border-radius: var(--card-radius-large);
   background: var(--white);
   overflow-wrap: anywhere;
+}
+
+.cardHeader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.cardTop {
+  justify-content: flex-start;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 8vw, 72px);
+  aspect-ratio: 1;
+  border-radius: var(--card-radius-large);
+  background: #edeafa;
+  color: #41336d;
+  font-size: clamp(18px, 3vw, 23px);
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.initials[data-type="company"] {
+  background: #dcdcfb;
+}
+
+.initials[data-type="offering"] {
+  background: #e3f5ec;
+  color: #245344;
+}
+
+.context {
+  margin-top: 4px;
+  color: #514478;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.cardLink {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.card:has(.cardLink:hover) {
+  border-color: #aa9fc8;
+}
+
+.card :is(.action, .secondary) {
+  position: relative;
+  z-index: 2;
+}
+
+.board.profileBoard {
+  --section-color: #a3a8f5;
+  margin-block: 0;
+}
+
+.profile {
+  --detail-border: #ddd7ef;
+  --detail-accent: var(--section-color);
+  --detail-accent-light: #f1edff;
+  --detail-ink: #41336d;
+  --detail-focus: #524493;
+  overflow-wrap: anywhere;
+}
+
+.profileMark {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--detail-border);
+  background: rgb(255 255 255 / 68%);
+  color: var(--detail-ink);
+  font-size: clamp(23px, 5vw, 42px);
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.profileIdentity {
+  min-width: 0;
+}
+
+.profileDescription {
+  white-space: pre-wrap;
+}
+
+.galleryEmpty {
+  padding: 18px;
+  border: 1px dashed var(--detail-border);
+  border-radius: var(--card-radius-small);
+  text-align: center;
+}
+
+.galleryUpload {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  color: var(--detail-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.galleryUpload input {
+  max-width: 380px;
 }
 
 .type,
@@ -143,6 +301,13 @@
   white-space: pre-wrap;
 }
 
+.cardLink ~ .description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .skills {
   display: flex;
   flex-wrap: wrap;
@@ -156,6 +321,18 @@
   border-top: 1px solid var(--surface-border);
   font-size: 13px;
   font-weight: 600;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  color: #5b5367;
+}
+
+.facts li + li {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--surface-border);
 }
 
 .notice,
@@ -236,10 +413,6 @@
   margin-top: 14px;
 }
 
-.fieldPair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .inboxHeader p {
   flex: 1 1 180px;
 }
@@ -253,11 +426,19 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 900px) {
-  .filters,
-  .grid {
+@media (max-width: 760px) {
+  .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .keyword {
+    grid-column: 1 / -1;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
 }
 
 @media (max-width: 620px) {
@@ -265,42 +446,12 @@
     margin-top: 32px;
   }
 
-  .heading {
-    align-items: stretch;
-  }
-
-  .heading h2 {
-    flex-basis: 100%;
-  }
-
-  .actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    width: 100%;
-  }
-
   .board :is(.action, .secondary, select, input) {
     min-height: 44px;
   }
 
-  .actions > button,
   .fields > button {
     width: 100%;
-  }
-
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .dialog {
-    inset: auto 0 0;
-    width: 100%;
-    max-width: none;
-    max-height: calc(100dvh - 12px);
-    margin: 0;
-    padding: 18px 16px max(18px, env(safe-area-inset-bottom));
-    border-radius: var(--card-radius-large) var(--card-radius-large) 0 0;
-    overscroll-behavior-y: contain;
   }
 
   .board :is(select, input, textarea) {
@@ -319,7 +470,6 @@
 }
 
 @media (max-width: 440px) {
-  .filters,
   .fieldPair,
   .cardBottom {
     grid-template-columns: minmax(0, 1fr);
@@ -331,5 +481,13 @@
 
   .cardBottom > button {
     width: 100%;
+  }
+
+  .cardHeader {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .cardHeader > button {
+    grid-column: 2;
   }
 }

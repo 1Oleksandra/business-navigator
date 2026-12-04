@@ -1,0 +1,29 @@
+.track.track {
+  grid-auto-columns: 100%;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.track img,
+.sampleFrame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 450px;
+  border-radius: var(--card-radius-small);
+  background: var(--detail-accent-light, #f6f1eb);
+  object-fit: contain;
+}
+
+.sampleFrame {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.samplePhoto {
+  height: 100%;
+  aspect-ratio: 1 / 2;
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+}

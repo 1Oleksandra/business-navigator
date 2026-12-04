@@ -3,9 +3,13 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { listingTypes, workFormats } from "../shared/partners.js";
+import { getLocation } from "../shared/locations.js";
+import { maxPartnerPhotos, maxPartnerPhotoSize } from "../shared/partnerPhotos.js";
 
 const prefix = "/api/partners";
 const cookieName = "bn_partners_session";
+const photoPayloadLimit = 16000 + maxPartnerPhotos * (4 * Math.ceil(maxPartnerPhotoSize / 3) + 64);
+const exampleDistricts = ["Мітте", "Даунтаун", "Подільський", "Кітсілано"];
 const examples = [
   ["seeking", "Команда SaaS-проєкту", "Дизайнер для SaaS-платформи", "Берлін", "hybrid",
     "Шукаємо дизайнера, який допоможе спростити перші кроки в кабінеті користувача. Почнемо з прототипу та кількох інтерв’ю.", ["UI/UX", "Figma"]],
@@ -15,6 +19,12 @@ const examples = [
     "Шукаємо технічного партнера для першої версії платформи онлайн-курсів. Готові поділитися результатами інтерв’ю з учнями.", ["React", "Node.js"]],
   ["offering", "Максим Руденко", "Допомога з виходом на ринок Канади", "Ванкувер", "remote",
     "Допоможу перевірити попит, скласти список потенційних клієнтів і підготуватися до перших B2B-переговорів.", ["B2B", "Продажі"]],
+  ["company", "LeoGame Academy", "Навчання розробки ігор", "", "remote",
+    "Курси для дітей, дорослих і команд. Учасники працюють із ментором над власною грою, від першого прототипу до тестування.", ["Освіта", "Геймдев", "Unity", "Roblox"]],
+  ["company", "ITLEO Academy", "Практичні IT-курси", "", "remote",
+    "Онлайн-заняття з персональним зворотним зв’язком. Під час навчання учасники збирають власний проєкт для портфоліо.", ["Освіта", "QA Manual", "QA Automation", "Full Stack"]],
+  ["company", "ITLEO", "Розробка цифрових продуктів", "", "remote",
+    "Розробка сайтів, інтернет-магазинів і цифрових платформ. Команда допомагає з автоматизацією процесів і тестуванням програмних рішень.", ["IT-розробка", "E-commerce", "AI-автоматизація", "QA"], "Україна"],
 ];
 
 function apiError(status, message) {
@@ -40,7 +50,7 @@ function issueSession(request, response) {
   return token;
 }
 
-async function readJson(request) {
+async function readJson(request, limit = 16000) {
   if (request.headers["content-type"]?.split(";")[0] !== "application/json") {
     throw apiError(415, "Потрібен запит у форматі JSON.");
   }
@@ -49,9 +59,9 @@ async function readJson(request) {
   let bytes = 0;
   for await (const chunk of request) {
     bytes += chunk.length;
-    if (bytes <= 16000) chunks.push(chunk);
+    if (bytes <= limit) chunks.push(chunk);
   }
-  if (bytes > 16000) throw apiError(413, "Запит завеликий.");
+  if (bytes > limit) throw apiError(413, "Запит завеликий.");
 
   try {
     const value = JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -60,6 +70,26 @@ async function readJson(request) {
     // Invalid JSON receives the same response as a non-object payload.
   }
   throw apiError(400, "Перевірте дані форми.");
+}
+
+function validatePhotos(values, minimum = 0) {
+  if (!Array.isArray(values) || values.length < minimum || values.length > maxPartnerPhotos) {
+    throw apiError(400, `Можна додати до ${maxPartnerPhotos} фото на оголошення.`);
+  }
+  return values.map((value) => {
+    if (typeof value !== "string" || value.length > 4 * Math.ceil(maxPartnerPhotoSize / 3)) {
+      throw apiError(400, "Кожне фото має бути до 4 МБ.");
+    }
+    const data = Buffer.from(value, "base64");
+    if (data.length > maxPartnerPhotoSize) throw apiError(400, "Кожне фото має бути до 4 МБ.");
+    const signature = data.subarray(0, 8).toString("hex");
+    let type;
+    if (signature.startsWith("ffd8ff")) type = "image/jpeg";
+    if (signature === "89504e470d0a1a0a") type = "image/png";
+    if (data.toString("ascii", 0, 4) === "RIFF" && data.toString("ascii", 8, 12) === "WEBP") type = "image/webp";
+    if (!type) throw apiError(400, "Виберіть фото у форматі JPG, PNG або WebP.");
+    return { data, type };
+  });
 }
 
 function requiredText(value, label, maxLength) {
@@ -81,11 +111,17 @@ function validateListing(input) {
     throw apiError(400, "Вкажіть до 8 навичок, до 32 символів кожна.");
   }
 
+  const city = requiredText(input.city, "Місто", 64);
+  const country = input.country ? requiredText(input.country, "Країна", 64) : "";
+  const district = input.district ? requiredText(input.district, "Район", 64) : "";
+  const location = getLocation({ city, country, district });
   return [
     input.type,
     requiredText(input.author, "Ім’я або команда", 64),
     requiredText(input.title, "Назва", 100),
-    requiredText(input.city, "Місто", 64),
+    city,
+    location.country,
+    district,
     input.format,
     requiredText(input.description, "Опис", 700),
     JSON.stringify([...new Set(skills)]),
@@ -106,6 +142,8 @@ export function createPartnersApi(databasePath = process.env.BN_PARTNERS_DB || r
       author TEXT NOT NULL,
       title TEXT NOT NULL,
       city TEXT NOT NULL,
+      country TEXT NOT NULL DEFAULT '',
+      district TEXT NOT NULL DEFAULT '',
       format TEXT NOT NULL,
       description TEXT NOT NULL,
       skills TEXT NOT NULL
@@ -120,25 +158,49 @@ export function createPartnersApi(databasePath = process.env.BN_PARTNERS_DB || r
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS partner_messages_recipient ON partner_messages(recipient);
+    CREATE TABLE IF NOT EXISTS partner_photos (
+      id INTEGER PRIMARY KEY,
+      post_id INTEGER NOT NULL REFERENCES partner_posts(id) ON DELETE CASCADE,
+      type TEXT NOT NULL,
+      data BLOB NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS partner_photos_post ON partner_photos(post_id, id);
   `);
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const columns = db.prepare("PRAGMA table_info(partner_posts)").all();
+    if (!columns.some(({ name }) => name === "country")) db.exec("ALTER TABLE partner_posts ADD COLUMN country TEXT NOT NULL DEFAULT ''");
+    if (!columns.some(({ name }) => name === "district")) db.exec("ALTER TABLE partner_posts ADD COLUMN district TEXT NOT NULL DEFAULT ''");
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    db.close();
+    throw error;
+  }
 
   const seed = db.prepare(`
-    INSERT OR IGNORE INTO partner_posts
-      (example_key, type, author, title, city, format, description, skills)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO partner_posts
+      (example_key, type, author, title, city, country, district, format, description, skills)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(example_key) DO UPDATE SET country = excluded.country, district = excluded.district
   `);
-  examples.forEach(([type, author, title, city, format, description, skills], index) =>
-    seed.run(index, type, author, title, city, format, description, JSON.stringify(skills)));
+  examples.forEach(([type, author, title, city, format, description, skills, country], index) =>
+    seed.run(index, type, author, title, city, getLocation({ city, country }).country, exampleDistricts[index] ?? "", format, description, JSON.stringify(skills)));
 
   const readPosts = db.prepare(`
-    SELECT id, owner, type, author, title, city, format, description, skills
+    SELECT id, owner, type, author, title, city, country, district, format, description, skills
     FROM partner_posts ORDER BY owner IS NULL, id DESC
   `);
   const insertPost = db.prepare(`
-    INSERT INTO partner_posts (owner, type, author, title, city, format, description, skills)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO partner_posts (owner, type, author, title, city, country, district, format, description, skills)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const postById = db.prepare("SELECT owner FROM partner_posts WHERE id = ?");
+  const listPhotos = db.prepare("SELECT id, post_id AS postId FROM partner_photos ORDER BY id");
+  const photoById = db.prepare("SELECT type, data FROM partner_photos WHERE id = ?");
+  const countPhotos = db.prepare("SELECT COUNT(*) AS count FROM partner_photos WHERE post_id = ?");
+  const insertPhoto = db.prepare("INSERT INTO partner_photos (post_id, type, data) VALUES (?, ?, ?)");
   const readInbox = db.prepare(`
     SELECT m.id, m.sender_name AS senderName, m.body, m.created_at AS createdAt, p.title
     FROM partner_messages m JOIN partner_posts p ON p.id = m.post_id
@@ -151,13 +213,37 @@ export function createPartnersApi(databasePath = process.env.BN_PARTNERS_DB || r
   `);
 
   function snapshot(session) {
+    const gallery = new Map();
+    for (const { id, postId } of listPhotos.iterate()) {
+      if (!gallery.has(postId)) gallery.set(postId, []);
+      gallery.get(postId).push(`${prefix}/photos/${id}`);
+    }
     const posts = readPosts.all().map(({ owner, skills, ...post }) => ({
       ...post,
       skills: JSON.parse(skills),
+      photos: gallery.get(post.id) ?? [],
       example: owner === null,
       own: owner !== null && owner === session,
     }));
     return { posts, inbox: session ? readInbox.all(session) : [] };
+  }
+
+  function storePhotos(postId, photos) {
+    if (countPhotos.get(postId).count + photos.length > maxPartnerPhotos) {
+      throw apiError(400, `Можна додати до ${maxPartnerPhotos} фото на оголошення.`);
+    }
+    for (const { type, data } of photos) insertPhoto.run(postId, type, data);
+  }
+
+  function commit(operation) {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      operation();
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
   }
 
   async function handle(request, response, pathname) {
@@ -168,10 +254,39 @@ export function createPartnersApi(databasePath = process.env.BN_PARTNERS_DB || r
     }
 
     if (request.method === "POST" && pathname === `${prefix}/posts`) {
-      const listing = validateListing(await readJson(request));
+      const input = await readJson(request, photoPayloadLimit);
+      const listing = validateListing(input);
+      const photos = validatePhotos(input.photos ?? []);
       session ??= issueSession(request, response);
-      insertPost.run(session, ...listing);
+      commit(() => {
+        const { lastInsertRowid } = insertPost.run(session, ...listing);
+        storePhotos(lastInsertRowid, photos);
+      });
       writeJson(response, 201, snapshot(session));
+      return;
+    }
+
+    const appendTo = pathname.match(/^\/api\/partners\/posts\/([1-9]\d*)\/photos$/)?.[1];
+    if (request.method === "POST" && appendTo) {
+      const postId = Number(appendTo);
+      const post = Number.isSafeInteger(postId) && postById.get(postId);
+      if (!post?.owner || post.owner !== session) throw apiError(403, "Фото може додати лише автор оголошення.");
+      const { photos } = await readJson(request, photoPayloadLimit);
+      const validated = validatePhotos(photos, 1);
+      commit(() => storePhotos(postId, validated));
+      writeJson(response, 201, snapshot(session));
+      return;
+    }
+
+    const photoId = pathname.match(/^\/api\/partners\/photos\/([1-9]\d*)$/)?.[1];
+    if (request.method === "GET" && photoId) {
+      const id = Number(photoId);
+      const photo = Number.isSafeInteger(id) && photoById.get(id);
+      if (!photo) throw apiError(404, "Фото не знайдено.");
+      response.writeHead(200, {
+        "Content-Type": photo.type, "X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache",
+      });
+      response.end(photo.data);
       return;
     }
 

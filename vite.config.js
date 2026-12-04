@@ -1,11 +1,15 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-async function installPartnersApi(server) {
-  const { createPartnersApi } = await import("./server/partners.js");
-  const api = createPartnersApi();
-  server.middlewares.use(api.middleware);
-  server.httpServer?.once("close", api.close);
+async function installApis(server) {
+  const [{ createPartnersApi }, { createAccountsApi }] = await Promise.all([
+    import("./server/partners.js"),
+    import("./server/accounts.js"),
+  ]);
+  for (const api of [createPartnersApi(), createAccountsApi()]) {
+    server.middlewares.use(api.middleware);
+    server.httpServer?.once("close", api.close);
+  }
 }
 
 export default defineConfig({
@@ -14,9 +18,9 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: "business-navigator-partners",
-      configureServer: installPartnersApi,
-      configurePreviewServer: installPartnersApi,
+      name: "business-navigator-apis",
+      configureServer: installApis,
+      configurePreviewServer: installApis,
     },
   ],
 });

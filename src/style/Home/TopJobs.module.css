@@ -50,6 +50,16 @@
   line-height: 1.25;
 }
 
+.job h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.job h3 a:focus-visible {
+  outline: 2px solid #4647a2;
+  outline-offset: 3px;
+}
+
 .actionTitle {
   display: block;
   font-family: var(--font-title);

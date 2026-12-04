@@ -60,7 +60,7 @@
   margin: 12px 0 24px;
 }
 
-.section .action {
+.action {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -183,7 +183,7 @@
   justify-self: start;
 }
 
-.section .action:hover {
+.action:hover {
   border-color: #7e68aa;
 }
 
@@ -225,7 +225,7 @@
   right: 12px;
 }
 
-.section .close {
+.close {
   width: 34px;
   height: 34px;
   padding: 0;
@@ -276,34 +276,11 @@
   resize: vertical;
 }
 
-.section button:focus-visible,
+.section :is(button, a):focus-visible,
+.dialog button:focus-visible,
 .fields :is(input, select, textarea):focus-visible {
   outline: 2px solid #4647a2;
   outline-offset: 3px;
-}
-
-.offers {
-  display: grid;
-  gap: 10px;
-  margin-top: 15px;
-}
-
-.offer {
-  padding: 12px 14px;
-  border-radius: var(--card-radius-small);
-  background: #f7f5ff;
-  overflow-wrap: anywhere;
-}
-
-.offer span {
-  color: #4647a2;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.offer p {
-  margin-top: 4px;
-  font-size: 14px;
 }
 
 @media (max-width: 640px) {

@@ -1,0 +1,67 @@
+.page {
+  --detail-border: #ebdcd1;
+  --detail-accent: #f0c5a2;
+  --detail-accent-light: #fff0e4;
+  --detail-ink: #6f422c;
+  --detail-focus: #875333;
+}
+
+.cover {
+  --illustration-ink: #75482d;
+  position: relative;
+  border: 1px solid #d9ad89;
+  background: #fff2e5;
+}
+
+.cover[data-type="service"] {
+  --illustration-ink: #54447f;
+  border-color: #d6c9e9;
+  background: #f1eafd;
+}
+
+.emptyGallery {
+  display: grid;
+  min-height: 112px;
+  place-items: center;
+  padding: 12px;
+  border: 1px dashed var(--detail-border);
+  border-radius: var(--card-radius-small);
+  text-align: center;
+}
+
+.upload {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--detail-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.upload input {
+  width: 100%;
+  max-width: 340px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.upload input::file-selector-button {
+  min-height: 40px;
+  margin-inline-end: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--detail-border);
+  border-radius: var(--card-radius-small);
+  background: var(--detail-accent-light);
+  color: var(--detail-ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.galleryNotice {
+  margin-top: 8px;
+}
+
+.details {
+  white-space: pre-line;
+}

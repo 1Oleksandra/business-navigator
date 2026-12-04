@@ -1,33 +1,48 @@
 import { useEffect } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import Home from "./pages/home/Home";
 import SectionPage from "./pages/SectionPage";
 import PartnerBoard from "./pages/partners/PartnerBoard";
 import { sections } from "./pages/sections";
 import Header from "./components/header/Header";
 import Footer from "./components/footer/Footer";
-import TopJobs from "./components/home/TopJobs";
+import CareerCatalog from "./pages/career/CareerCatalog";
+import { getCareerListings } from "./data/jobs";
 import Collaboration from "./components/home/Collaboration";
 import BusinessMatchRoute from "./components/home/BusinessMatchRoute";
-import NetworkPeople from "./components/home/NetworkPeople";
-import ProductsServices from "./components/home/ProductsServices";
+import PeopleCatalog from "./pages/people/PeopleCatalog";
+import PersonResume from "./pages/people/PersonResume";
+import { people } from "./data/homeCatalog";
+import MarketCatalog from "./pages/market/MarketCatalog";
+
+const sectionPaths = { career: "/career/:jobId?", market: "/market/:offerId?", partners: "/partners/:postId?" };
+
+function PartnersPage() {
+  const { postId } = useParams();
+  return <><PartnerBoard />{!postId && <><Collaboration /><BusinessMatchRoute /></>}</>;
+}
 
 const sectionContent = {
-  career: <TopJobs />,
-  partners: <><PartnerBoard /><Collaboration /><BusinessMatchRoute /></>,
-  people: <NetworkPeople />,
-  market: <ProductsServices />,
+  career: <CareerCatalog />,
+  partners: <PartnersPage />,
+  people: <PeopleCatalog />,
+  market: <MarketCatalog />,
 };
 
 function Site() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    const section = sections.find((item) => item.path === pathname);
-    document.title = section ? `${section.title} | BusinessNavigator` : "BusinessNavigator";
+    const section = sections.find((item) => item.path === pathname || (sectionPaths[item.id] && pathname.startsWith(`${item.path}/`)));
+    const listing = getCareerListings().find((item) => pathname === `/career/${item.id}`);
+    const person = people.find((item) => pathname === `/people/${item.id}`);
+    const title = person?.name ?? listing?.title ?? section?.title;
+    document.title = title ? `${title} | BusinessNavigator` : "BusinessNavigator";
 
     if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView();
+      const target = document.getElementById(hash.slice(1));
+      target?.scrollIntoView();
+      if (hash === "#site-search") target?.querySelector("input")?.focus({ preventScroll: true });
     } else {
       window.scrollTo(0, 0);
     }
@@ -39,8 +54,9 @@ function Site() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/people/:personId" element={<PersonResume />} />
           {sections.map((section) => (
-            <Route key={section.id} path={section.path} element={
+            <Route key={section.id} path={sectionPaths[section.id] ?? section.path} element={
               <SectionPage section={section}>{sectionContent[section.id]}</SectionPage>
             } />
           ))}
@@ -53,5 +69,5 @@ function Site() {
 }
 
 export default function App() {
-  return <BrowserRouter><Site /></BrowserRouter>;
+  return <BrowserRouter basename={import.meta.env.BASE_URL}><Site /></BrowserRouter>;
 }

@@ -89,6 +89,66 @@ p {
   padding-right: 15px; /* відступи справа */
 }
 
+@media (max-width: 620px) {
+  :root {
+    --section-space: 54px;
+    --section-space-compact: 38px;
+  }
+
+  dialog[open] {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 12px);
+    margin: 0;
+    padding: 18px 16px max(18px, env(safe-area-inset-bottom));
+    border-radius: var(--card-radius-large) var(--card-radius-large) 0 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    overflow-wrap: anywhere;
+  }
+
+  dialog[open] :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  dialog[open] button {
+    min-height: 44px;
+  }
+
+  dialog[open] form[method="dialog"] > button {
+    width: 44px;
+  }
+
+  dialog[open] > :is(h2, h3) {
+    padding-inline-end: 50px;
+  }
+}
+
+@media (max-width: 555px) {
+  .filter-stack:is(form, div) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 8px;
+  }
+
+  .filter-stack > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .filter-stack > button[type],
+  .filter-stack > label :is(input, select) {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .filter-stack > label :is(input, select) {
+    font-size: 16px;
+  }
+}
+
 .btn {
   padding: 12px 24px;
   border: 2px solid transparent;

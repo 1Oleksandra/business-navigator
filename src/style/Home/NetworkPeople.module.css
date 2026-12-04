@@ -95,7 +95,7 @@
   cursor: pointer;
 }
 
-.section button:focus-visible {
+.section :is(button, .open):focus-visible {
   outline: 2px solid #4647a2;
   outline-offset: 3px;
 }
@@ -132,7 +132,7 @@
   right: 12px;
 }
 
-.section .close {
+.closeForm .close {
   width: 34px;
   height: 34px;
   padding: 0;
@@ -152,7 +152,7 @@
 }
 
 .section .write,
-.section .save {
+.messageForm .save {
   width: fit-content;
   padding: 7px 13px;
   border: 1px solid #e1dbef;
@@ -171,11 +171,11 @@
 }
 
 .section .write:hover,
-.section .save:hover:not(:disabled) {
+.messageForm .save:hover:not(:disabled) {
   border-color: #b3a6df;
 }
 
-.section .save:disabled {
+.messageForm .save:disabled {
   opacity: 0.5;
   cursor: default;
 }

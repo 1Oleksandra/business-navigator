@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./CardSlider.module.css";
 
-export default function CardSlider({ id, heading, previousLabel, nextLabel, children }) {
+export default function CardSlider({ id, heading, previousLabel, nextLabel, trackClassName = "", children }) {
   const trackRef = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -59,7 +59,7 @@ export default function CardSlider({ id, heading, previousLabel, nextLabel, chil
           </button>
         </div>
       </div>
-      <div className={styles.track} id={id} ref={trackRef}>{children}</div>
+      <div className={`${styles.track} ${trackClassName}`} id={id} ref={trackRef}>{children}</div>
     </>
   );
 }

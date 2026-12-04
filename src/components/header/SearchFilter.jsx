@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import styles from "./Header.module.css";
+import styles from "../home/HomeSearch.module.css";
 
-export default function SearchFilter({ label, options }) {
-  const [value, setValue] = useState(options[0]);
+export default function SearchFilter({ label, options, value, onChange }) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef(null);
@@ -33,7 +32,7 @@ export default function SearchFilter({ label, options }) {
   }
 
   function choose(index) {
-    setValue(options[index]);
+    onChange(options[index]);
     close();
   }
 

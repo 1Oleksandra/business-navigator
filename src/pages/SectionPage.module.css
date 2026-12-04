@@ -19,6 +19,14 @@
   line-height: 1.08;
 }
 
+.intro.compact {
+  padding-block: clamp(18px, 3vw, 38px);
+}
+
+.compact h1 {
+  font-size: clamp(30px, 5vw, 54px);
+}
+
 .intro p {
   max-width: 540px;
   margin-top: 12px;

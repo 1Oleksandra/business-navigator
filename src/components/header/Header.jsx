@@ -1,129 +1,129 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import SearchFilter from "./SearchFilter";
+import { Link, NavLink } from "react-router-dom";
 import styles from "./Header.module.css";
 
-const categories = ["Категорія", "Партнер", "Працівник", "Кар’єра", "Товар", "Послуга"];
-const countries = ["Країна", "Україна", "Туреччина", "Польща", "Німеччина", "США"];
-
-const menuGroups = [
-  {
-    title: "Explore",
-    items: [
-      { label: "Люди", href: "#network-people-title" },
-      { label: "Бізнеси", href: "#ukrainian-companies-title" },
-      { label: "Мапа бізнесу", href: "#world-cities-title" },
-    ],
-  },
-  {
-    title: "Можливості",
-    items: [
-      { label: "Вакансії", href: "#top-jobs-title" },
-      { label: "Стажування" },
-      { label: "Погодинно / контракт" },
-      { label: "Гранти" },
-      { label: "Послуги", href: "#products-services-title" },
-      { label: "Партнерства", href: "/partners" },
-    ],
-  },
-  {
-    title: "Стартапи",
-    items: [
-      { label: "Огляд" },
-      { label: "Приєднатися до команди" },
-      { label: "Інвестувати" },
-    ],
-  },
+const mainLinks = [
+  { label: "Знайти роботу", to: "/career" },
+  { label: "Товари й послуги", to: "/market" },
+  { label: "Знайти працівника", to: "/people" },
+  { label: "Знайти партнера", to: "/partners" },
 ];
 
+const moreLinks = [
+  { label: "Business Match", to: "/partners#match-route-title" },
+  { label: "Міста", to: "/#world-cities-title" },
+  { label: "Компанії", to: "/#ukrainian-companies-title" },
+  { label: "Стартапи" },
+  { label: "Статті" },
+  { label: "Знання" },
+  { label: "Історії компаній" },
+  { label: "Аналітика" },
+];
+
+const publishLinks = [
+  { label: "Оголошення про співпрацю", to: "/partners?panel=publish#partner-board-title" },
+  { label: "Товар або послуга", to: "/market?panel=add#products-services-title" },
+];
+
+const accountLinks = [
+  { label: "Вхідні повідомлення", to: "/partners?panel=inbox#partner-board-title" },
+  { label: "Увійти" },
+  { label: "Реєстрація" },
+];
+
+function MenuLinks({ items, close }) {
+  return items.map(({ label, to }) => to ? (
+    <Link key={label} to={to} onClick={close}>{label}</Link>
+  ) : (
+    <span key={label} className={styles.unavailable}>{label}<small>Незабаром</small></span>
+  ));
+}
+
+function HeaderMenu({ id, label, active, toggle, className, buttonClass, children }) {
+  const open = active === id;
+
+  return (
+    <div className={`${styles.menu} ${className ?? ""}`} data-header-menu={id}>
+      <button
+        type="button"
+        className={`${styles.trigger} ${buttonClass ?? ""}`}
+        aria-expanded={open}
+        aria-controls={`header-${id}`}
+        onClick={() => toggle(id)}
+      >
+        {label}
+      </button>
+      {open && <div id={`header-${id}`} className={styles.panel}>{children}</div>}
+    </div>
+  );
+}
+
 export default function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
-  const burgerRef = useRef(null);
+  const [activeMenu, setActiveMenu] = useState(null);
+  const headerRef = useRef(null);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!activeMenu) return;
+    const menu = headerRef.current.querySelector(`[data-header-menu="${activeMenu}"]`);
 
-    function closeOnOutsideClick(event) {
-      if (!menuRef.current.contains(event.target)) {
-        setMenuOpen(false);
-      }
+    function closeOutside(event) {
+      if (!menu.contains(event.target)) setActiveMenu(null);
     }
 
     function closeOnEscape(event) {
       if (event.key === "Escape") {
-        setMenuOpen(false);
-        burgerRef.current.focus();
+        setActiveMenu(null);
+        menu.firstElementChild.focus();
       }
     }
 
-    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [menuOpen]);
+  }, [activeMenu]);
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
+  const close = () => setActiveMenu(null);
+  const toggle = (id) => setActiveMenu((current) => current === id ? null : id);
+  const menuProps = { active: activeMenu, toggle };
 
   return (
-    <header id="site-top" className={`${styles.header} container`}>
-      <Link className={styles.logo} to="/" aria-label="BusinessNavigator — головна">BN</Link>
+    <header id="site-top" className={styles.header} ref={headerRef}>
+      <div className={`${styles.inner} container`}>
+        <Link className={styles.logo} to="/" aria-label="BusinessNavigator — головна" onClick={close}>
+          <span className={styles.mark} aria-hidden="true">BN</span>
+          <span className={styles.brand}>BusinessNavigator</span>
+        </Link>
 
-      <div className={styles.searchBar}>
-        <input type="search" placeholder="Пошук…" aria-label="Пошук" className={styles.input} />
-        <SearchFilter label="Категорія пошуку" options={categories} />
-        <SearchFilter label="Країна" options={countries} />
-      </div>
-
-      <div className={styles.actions}>
-        <button type="button" className={styles.login}>Увійти</button>
-        <button type="button" className={styles.register}>Реєстрація</button>
-      </div>
-
-      <div className={styles.menu} ref={menuRef}>
-        <button
-          type="button"
-          className={styles.burger}
-          ref={burgerRef}
-          aria-label={menuOpen ? "Закрити меню" : "Відкрити меню"}
-          aria-expanded={menuOpen}
-          aria-controls="header-navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          <span className={styles.menuIcon} aria-hidden="true"><span /></span>
-        </button>
-
-        <nav id="header-navigation" className={styles.panel} aria-label="Головна навігація" hidden={!menuOpen}>
-          {menuOpen && (
-            <>
-              <Link className={styles.menuLink} to="/" onClick={closeMenu}>Головна</Link>
-              <Link className={styles.menuLink} to="/#about-platform" onClick={closeMenu}>Про платформу</Link>
-
-              {menuGroups.map(({ title, items }) => (
-                <details className={styles.group} key={title} name="header-menu-group">
-                  <summary>{title}</summary>
-                  <ul className={styles.submenu} role="list">
-                    {items.map(({ label, href }) => (
-                      <li key={label}>
-                        {href ? (
-                          <Link to={href.startsWith("#") ? "/" + href : href} onClick={closeMenu}>{label}</Link>
-                        ) : (
-                          <span className={styles.unavailable}>
-                            {label} <span className={styles.status}>Незабаром</span>
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ))}
-            </>
-          )}
+        <nav className={styles.navigation} aria-label="Головна навігація">
+          {mainLinks.map(({ to, label }) => <NavLink key={to} to={to} onClick={close}>{label}</NavLink>)}
+          <HeaderMenu id="more" label="Ще" className={styles.more} {...menuProps}>
+            <MenuLinks items={moreLinks} close={close} />
+            <Link className={styles.about} to="/#about-platform" onClick={close}>Про платформу</Link>
+          </HeaderMenu>
         </nav>
+
+        <div className={styles.actions}>
+          <Link className={styles.searchShortcut} to="/#site-search" aria-label="Пошук" onClick={close}>
+            <span className={styles.magnifier} aria-hidden="true" />
+          </Link>
+          <HeaderMenu id="publish" label="Розмістити" buttonClass={styles.publish} {...menuProps}>
+            <MenuLinks items={publishLinks} close={close} />
+          </HeaderMenu>
+          <HeaderMenu id="account" label="Кабінет" className={styles.account} {...menuProps}>
+            <MenuLinks items={accountLinks} close={close} />
+          </HeaderMenu>
+          <HeaderMenu id="mobile" label="Меню" className={styles.mobile} {...menuProps}>
+            <MenuLinks items={mainLinks} close={close} />
+            <hr />
+            <MenuLinks items={moreLinks} close={close} />
+            <Link to="/#about-platform" onClick={close}>Про платформу</Link>
+            <hr />
+            <MenuLinks items={accountLinks} close={close} />
+          </HeaderMenu>
+        </div>
       </div>
     </header>
   );

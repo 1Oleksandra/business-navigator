@@ -1,0 +1,24 @@
+.page {
+  --detail-border: #ebdfbd;
+  --detail-accent: #ffe889;
+  --detail-accent-light: #fff7dd;
+  --detail-ink: #624b25;
+  --detail-focus: #875c26;
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid var(--detail-border);
+  background: rgb(255 255 255 / 77%);
+  color: var(--detail-ink);
+  font-size: clamp(18px, 4vw, 34px);
+  font-weight: 800;
+  object-fit: contain;
+}
+
+.identity {
+  min-width: 0;
+}
